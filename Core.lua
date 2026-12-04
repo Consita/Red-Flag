@@ -263,6 +263,15 @@ function BL:FindGuild(name, realm, scope)
         end
     end
     if scope == nil or scope == "mine" then
+        if self.IS_FOREVER then
+            -- realms are hidden on WoW Forever (the client reported internal realm names, later
+            -- none at all), so guilds are matched by name only there
+            local ln = name:lower()
+            for _, e in pairs(self.db.global.mine.guilds) do
+                if e.name:lower() == ln then return e end
+            end
+            return nil
+        end
         return self.db.global.mine.guilds[self:GuildKey(name, realm)]
     end
 end
